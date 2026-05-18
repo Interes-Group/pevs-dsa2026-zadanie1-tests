@@ -1,0 +1,37 @@
+{
+  "name": "@pevs/dsa-2026-zadanie1-test",
+  "version": "1.0.0",
+  "description": "Tests and test runner for first assignment of DSA 2026",
+  "private": "true",
+  "main": "index.js",
+  "type": "module",
+  "author": "tuplle",
+  "license": "Apache-2.0",
+  "keywords": [
+    "test",
+    "pevs",
+    "dsa",
+    "university",
+    "course"
+  ],
+  "homepage": "https://dsa.interes.group/assignments/assignment1/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Interes-Group/pevs-dsa2026-zadanie1-tests"
+  },
+  "scripts": {
+    "tui:test": "npx @microsoft/tui-test",
+    "dir:test": "node index.js",
+    "project:test": "node src/test-project.js",
+    "run:test:submission": "node index.js ../test-submissions",
+    "sim:test:submission": "export LOG_TO_FILE=true && export ZIP_RESULTS=true && node index.js ../test-submissions"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "devDependencies": {},
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "@microsoft/tui-test": "^0.0.4"
+  }
+}
