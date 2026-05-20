@@ -1,13 +1,10 @@
 import {assertAnyText, assertFile, assertFileExists} from "../src/assertions.js";
 import {testScenario} from "../src/scenario-runner.js";
 import {insertDevice} from "../src/sentinel-helpers.js";
-import {DEVICES_FILE, getExecutable, INCIDENTS_FILE, readFile} from "../src/utils.js";
+import {DEVICES_FILE, getExecutable, INCIDENTS_FILE} from "../src/utils.js";
 
 
 const sentinel = getExecutable();
-const device = insertDevice("PC", "192.168.10.1");
-const deviceFile = {};
-deviceFile[DEVICES_FILE] = device;
 
 testScenario(sentinel, "3-1 insert incident for known device", {
 	inputs: [
@@ -19,6 +16,9 @@ testScenario(sentinel, "3-1 insert incident for known device", {
 			}
 		}
 	],
+	files: {
+		[DEVICES_FILE]: (file) => insertDevice("PC", "192.168.10.1", true)
+	},
 	clear: [INCIDENTS_FILE, DEVICES_FILE],
 	test: {
 		async: false,
@@ -45,7 +45,9 @@ testScenario(sentinel, "3-2 insert incident without type", {
 			}
 		}
 	],
-	files: deviceFile,
+	files: {
+		[DEVICES_FILE]: (file) => insertDevice("PC", "192.168.10.1", true)
+	},
 	clear: [INCIDENTS_FILE],
 	test: {
 		async: false,
@@ -75,7 +77,9 @@ testScenario(sentinel, "3-2 insert incident without type", {
 				}
 			}
 		],
-		files: deviceFile,
+		files: {
+			[DEVICES_FILE]: (file) => insertDevice("PC", "192.168.10.1", true)
+		},
 		clear: [INCIDENTS_FILE],
 		test: {
 			async: false,
@@ -159,7 +163,9 @@ testScenario(sentinel, `3-6 check incident increment`, {
 			cmd: "list"
 		}
 	],
-	files: deviceFile,
+	files: {
+		[DEVICES_FILE]: (file) => insertDevice("PC", "192.168.10.1", true)
+	},
 	clear: [INCIDENTS_FILE],
 	test: {
 		async: false,

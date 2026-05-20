@@ -24,7 +24,8 @@
     "dir:test": "node index.js",
     "project:test": "node src/test-project.js",
     "run:test:submission": "node index.js ../test-submissions",
-    "sim:test:submission": "export LOG_TO_FILE=true && export ZIP_RESULTS=true && node index.js ../test-submissions"
+    "sim:test:submission": "export LOG_TO_FILE=true && export ZIP_RESULTS=true && node index.js ../test-submissions",
+    "evaluate:students": "export LOG_TO_FILE=true && export ZIP_RESULTS=true && node index.js ../submissions"
   },
   "engines": {
     "node": "24.x"

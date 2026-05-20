@@ -1,6 +1,13 @@
-import {test} from "@microsoft/tui-test";
+import {expect, test} from "@microsoft/tui-test";
 import {sleep} from "./assertions.js";
-import {clearFiles, executeTest, getTestName, writeToFile} from "./utils.js";
+import {
+	clearFiles,
+	getInitTestResults,
+	getRunCmd,
+	getTestName,
+	writeTestResult,
+	writeToFile
+} from "./utils.js";
 
 
 export function testScenario(executable, scenarioName, config) {
@@ -8,7 +15,19 @@ export function testScenario(executable, scenarioName, config) {
 	//console.log(`CHECK CONFIG: ${JSON.stringify(config, null, 2)}`);
 	test(testName, async ({terminal}) => {
 		if (config.files) {
-			Object.keys(config.files).forEach(file => writeToFile(file, config.files[file]));
+			Object.keys(config.files).forEach(file => {
+				const fileContent = config.files[file];
+				let content;
+				if (typeof fileContent === "function") {
+					console.log(`Generating file ${file} with generator function`);
+					content = fileContent(file, config);
+				} else {
+					console.log(`Writing file ${file} with literal content`);
+					content = fileContent;
+				}
+				console.log(`Writing file ${file} with content: ${content}`);
+				writeToFile(file, content);
+			});
 		}
 		await executeTest(
 			scenarioName,
@@ -56,4 +75,29 @@ export function testScenario(executable, scenarioName, config) {
 			}
 		);
 	});
+}
+
+export async function executeTest(scenarioName, scenarioConfig, executable, terminal, testFunction) {
+	const result = getInitTestResults(scenarioName, scenarioConfig);
+	try {
+		scenarioConfig.inputs.forEach(input => {
+			if (input.cmd) {
+				const cmd = getRunCmd(executable, input.cmd, input.args);
+				console.log("executing: ", cmd);
+				terminal.submit(cmd);
+			} else if (input.prompt) {
+				console.log("submitting prompt: ", input.prompt);
+				terminal.submit(input.prompt);
+			}
+		});
+		await testFunction(terminal, result);
+	} finally {
+		writeTestResult(scenarioName, result);
+		try {
+			await expect(terminal).toMatchSnapshot();
+		} catch (e) {
+			console.error("error while snapshotting terminal: ", e);
+			console.error(e);
+		}
+	}
 }

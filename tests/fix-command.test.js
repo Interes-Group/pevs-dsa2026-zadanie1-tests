@@ -1,15 +1,10 @@
+import fs from "node:fs";
 import {assertAnyText, assertFile, assertFileExists, assertRegex} from "../src/assertions.js";
 import {testScenario} from "../src/scenario-runner.js";
 import {insertDevice, insertIncident} from "../src/sentinel-helpers.js";
-import {DEVICES_FILE, getExecutable, INCIDENTS_FILE, readFile} from "../src/utils.js";
+import {DEVICES_FILE, getExecutable, INCIDENTS_FILE} from "../src/utils.js";
 
 const sentinel = getExecutable();
-const device = insertDevice("PC", "192.168.10.1");
-const deviceFile = {}
-deviceFile[DEVICES_FILE] = device;
-const incident = insertIncident("192.168.10.1", "ddos", true);
-const incidentFile = {}
-incidentFile[INCIDENTS_FILE] = incident;
 
 testScenario(sentinel, "4-1 empty queue", {
 	inputs: [
@@ -43,7 +38,10 @@ testScenario(sentinel, "4-2 fix incident queue", {
 			prompt: "y"
 		}
 	],
-	files: Object.assign({}, deviceFile, incidentFile),
+	files: {
+		[DEVICES_FILE]: (file) => insertDevice("PC", "192.168.10.1", true),
+		[INCIDENTS_FILE]: (file) => insertIncident("192.168.10.1", "ddos", true)
+	},
 	clear: true,
 	test: {
 		async: true,
@@ -72,7 +70,10 @@ testScenario(sentinel, "4-3 no fix incident queue", {
 			prompt: "n"
 		}
 	],
-	files: Object.assign({}, deviceFile, incidentFile),
+	files: {
+		[DEVICES_FILE]: (file) => insertDevice("PC", "192.168.10.1", true),
+		[INCIDENTS_FILE]: (file) => insertIncident("192.168.10.1", "ddos", true)
+	},
 	clear: true,
 	test: {
 		async: true,
@@ -101,7 +102,10 @@ testScenario(sentinel, "4-4 wrong prompt to incident queue", {
 			prompt: "X"
 		}
 	],
-	files: Object.assign({}, deviceFile, incidentFile),
+	files: {
+		[DEVICES_FILE]: (file) => insertDevice("PC", "192.168.10.1", true),
+		[INCIDENTS_FILE]: (file) => insertIncident("192.168.10.1", "ddos", true)
+	},
 	clear: true,
 	test: {
 		async: true,

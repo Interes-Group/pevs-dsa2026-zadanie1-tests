@@ -4,8 +4,6 @@ import {insertDevice} from "../src/sentinel-helpers.js";
 import {DEVICES_FILE, getExecutable} from "../src/utils.js";
 
 const sentinel = getExecutable();
-console.log("Preparing example file");
-const fileContent = insertDevice("PC", "192.168.1.10", true);
 
 testScenario(sentinel, "2-1 list no devices", {
 	inputs: [
@@ -22,15 +20,15 @@ testScenario(sentinel, "2-1 list no devices", {
 	}
 });
 
-const oneDeviceFile = {};
-oneDeviceFile[DEVICES_FILE] = fileContent;
 testScenario(sentinel, "2-2 list devices with one device", {
 	inputs: [
 		{
 			cmd: "list",
 		}
 	],
-	files: oneDeviceFile,
+	files: {
+		[DEVICES_FILE]: (file) => insertDevice("PC", "192.168.1.10", true)
+	},
 	clear: true,
 	test: {
 		async: true,
@@ -42,15 +40,18 @@ testScenario(sentinel, "2-2 list devices with one device", {
 	}
 });
 
-const moreDeviceFile = {};
-moreDeviceFile[DEVICES_FILE] = fileContent.trim() + "\n" + fileContent.replace("192.168.1.10", "192.168.1.11").trim();
 testScenario(sentinel, "2-3 list devices with more devices", {
 	inputs: [
 		{
 			cmd: "list",
 		}
 	],
-	files: moreDeviceFile,
+	files: {
+		[DEVICES_FILE]: (file) => {
+			const content = insertDevice("PC", "192.168.1.10", true);
+			return content.trim() + "\n" + content.replace("192.168.1.10", "192.168.1.11").trim();
+		}
+	},
 	clear: true,
 	test: {
 		async: true,

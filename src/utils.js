@@ -1,4 +1,3 @@
-import {expect} from "@microsoft/tui-test";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
@@ -122,29 +121,4 @@ export function prepareTextFile(filePath, content, itemsPerLine = 3) {
 	const fileContent = prepareText(content, itemsPerLine);
 	console.log(`${filePath} file content to prepare:`, fileContent);
 	writeToFile(filePath, fileContent);
-}
-
-export async function executeTest(scenarioName, scenarioConfig, executable, terminal, testFunction) {
-	const result = getInitTestResults(scenarioName, scenarioConfig);
-	try {
-		scenarioConfig.inputs.forEach(input => {
-			if (input.cmd) {
-				const cmd = getRunCmd(executable, input.cmd, input.args);
-				console.log("executing: ", cmd);
-				terminal.submit(cmd);
-			} else if (input.prompt) {
-				console.log("submitting prompt: ", input.prompt);
-				terminal.submit(input.prompt);
-			}
-		});
-		await testFunction(terminal, result);
-	} finally {
-		writeTestResult(scenarioName, result);
-		try {
-			await expect(terminal).toMatchSnapshot();
-		} catch (e) {
-			console.error("error while snapshotting terminal: ", e);
-			console.error(e);
-		}
-	}
 }

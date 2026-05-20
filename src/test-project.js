@@ -78,6 +78,9 @@ function evaluateResults(results) {
 		totalPoints += result.testPoints;
 	});
 	results.points = Math.ceil(totalPoints);
+	if (results.points > MAX_POINTS) {
+		results.points = MAX_POINTS;
+	}
 	results.percentage = results.points / MAX_POINTS;
 	log("project evaluated to", results.points, "/", MAX_POINTS, "points (", (results.percentage * 100).toFixed(2), "%)");
 }
